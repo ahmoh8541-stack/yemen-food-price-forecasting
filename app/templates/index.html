@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ t.dir }}" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ t.title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.png') }}" />
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.14), transparent 40%),
+                 radial-gradient(circle at 88% 4%, rgba(79, 70, 229, 0.11), transparent 36%);
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --border: rgba(148, 163, 184, 0.34);
+      --best-bg: rgba(16, 185, 129, 0.14);
+      --best-text: #047857;
+      --input-bg: #f8fafc;
+      --shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070c18;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.15), transparent 38%),
+                 radial-gradient(circle at 88% 4%, rgba(129, 140, 248, 0.13), transparent 36%);
+      --card: rgba(17, 26, 46, 0.88);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --border: rgba(148, 163, 184, 0.16);
+      --best-bg: rgba(52, 211, 153, 0.16);
+      --best-text: #34d399;
+      --input-bg: #0b1324;
+      --shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Tajawal", "Inter", "Noto Sans SC", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .subtitle { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-ghost, select.lang-sel {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 20px 40px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-link {
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .tab-link.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      border-inline-start: 4px solid var(--accent);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .kpi-value { font-size: 1.42rem; font-weight: 800; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .card-note { font-size: 0.82rem; color: var(--muted); }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .preset-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .market-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.primary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th {
+      background: var(--input-bg);
+      color: var(--accent);
+      padding: 11px 13px;
+      text-align: start;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td { padding: 11px 13px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--best-bg);
+      color: var(--best-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .plot-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .empty { color: var(--muted); padding: 10px 0; font-size: 0.92rem; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" style="padding:0; overflow:hidden; background:transparent;">
+          <img src="{{ url_for('static', filename='favicon.png') }}" alt="YF Logo" width="42" height="42" style="display:block; border-radius:13px;" />
+        </div>
+        <div>
+          <h1>{{ t.title }}</h1>
+          <p class="subtitle">{{ t.subtitle }}</p>
+        </div>
+      </div>
+      <div class="actions">
+        {% set q_common = "theme=" ~ theme ~ "&tab=" ~ tab ~ "&commodity=" ~ selected_commodity ~ "&model=" ~ selected_model ~ "&market=" ~ selected_market ~ "&period=" ~ period ~ "&horizon=" ~ horizon ~ "&shock=" ~ shock_pct ~ "&conf=" ~ conf_level ~ "&basket=" ~ basket_units ~ "&weighting=" ~ weighting ~ "&auto_heal=" ~ ("1" if auto_heal else "0") ~ "&z_thresh=" ~ z_thresh %}
+        <select class="lang-sel" id="langSelect" aria-label="{{ t.language }}">
+          {% for code in supported_langs %}
+            <option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ langs[code] }}</option>
+          {% endfor %}
+        </select>
+        <a class="btn-ghost" href="/export/forecast.csv?{{ q_common }}">⬇ {{ t.export_csv }}</a>
+        <a class="btn-ghost" href="/export/forecast.json?{{ q_common }}">{ } {{ t.export_json }}</a>
+        <a class="btn-ghost" id="themeLink" href="/?lang={{ lang }}&theme={{ next_theme }}&tab={{ tab }}&commodity={{ selected_commodity }}&model={{ selected_model }}&market={{ selected_market }}&period={{ period }}&horizon={{ horizon }}&shock={{ shock_pct }}&conf={{ conf_level }}&basket={{ basket_units }}&weighting={{ weighting }}&auto_heal={{ '1' if auto_heal else '0' }}&z_thresh={{ z_thresh }}">
+          {% if theme == "dark" %}☀️ {{ t.theme_light }}{% else %}🌙 {{ t.theme_dark }}{% endif %}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      {% set base_q = "lang=" ~ lang ~ "&theme=" ~ theme ~ "&commodity=" ~ selected_commodity ~ "&model=" ~ selected_model ~ "&market=" ~ selected_market ~ "&period=" ~ period ~ "&horizon=" ~ horizon ~ "&shock=" ~ shock_pct ~ "&conf=" ~ conf_level ~ "&basket=" ~ basket_units ~ "&weighting=" ~ weighting ~ "&auto_heal=" ~ ("1" if auto_heal else "0") ~ "&z_thresh=" ~ z_thresh %}
+      <a class="tab-link {% if tab == 'overview' %}active{% endif %}" href="/?tab=overview&{{ base_q }}">{{ t.tab_overview }}</a>
+      <a class="tab-link {% if tab == 'markets' %}active{% endif %}" href="/?tab=markets&{{ base_q }}">{{ t.tab_markets }}</a>
+      <a class="tab-link {% if tab == 'forecast' %}active{% endif %}" href="/?tab=forecast&{{ base_q }}">{{ t.tab_forecast }}</a>
+      <a class="tab-link {% if tab == 'anomalies' %}active{% endif %}" href="/?tab=anomalies&{{ base_q }}">{{ t.tab_anomalies }}</a>
+    </nav>
+
+    <div class="status-bar">
+      <span>Data Source: <strong>{{ data_source_status }}</strong></span>
+      <span>Auto-Heal: <strong>{{ "ON" if auto_heal else "OFF" }}</strong></span>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">{{ t.kpi_best_model }}</div>
+        <div class="kpi-value">{{ avg_best_model }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">{{ t.kpi_anomalies }}</div>
+        <div class="kpi-value">{{ anomaly_count }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">{{ t.kpi_change_6m }}</div>
+        <div class="kpi-value">{{ change_6m_str }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">{{ t.kpi_latest_date }}</div>
+        <div class="kpi-value">{{ latest_date }}</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>{{ t.filter_title }}</h2></div>
+      <form id="filterForm" method="get" action="/">
+        <input type="hidden" name="lang" value="{{ lang }}" />
+        <input type="hidden" name="theme" value="{{ theme }}" />
+        <input type="hidden" name="tab" value="{{ tab }}" />
+        <div class="filters">
+          <div>
+            <label for="commodity">{{ t.commodity }}</label>
+            <select id="commodity" name="commodity">
+              <option value="all" {% if selected_commodity == "all" %}selected{% endif %}>{{ t.all }}</option>
+              {% for c in commodities %}
+                <option value="{{ c }}" {% if selected_commodity == c %}selected{% endif %}>{{ t.commodities.get(c, c) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="model">{{ t.model }}</label>
+            <select id="model" name="model">
+              <option value="all" {% if selected_model == "all" %}selected{% endif %}>{{ t.all }}</option>
+              {% for m in models %}
+                <option value="{{ m }}" {% if selected_model == m %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="market">{{ t.market }}</label>
+            <select id="market" name="market">
+              {% for mk in markets %}
+                <option value="{{ mk }}" {% if selected_market == mk %}selected{% endif %}>{{ mk }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="period">{{ t.period }}</label>
+            <select id="period" name="period">
+              {% for k, label in t.periods.items() %}
+                <option value="{{ k }}" {% if period == k %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="horizon">{{ t.horizon }}</label>
+            <input id="horizon" type="number" min="1" max="12" name="horizon" value="{{ horizon }}" />
+          </div>
+          <div>
+            <label for="shock">{{ t.shock_pct }}</label>
+            <input id="shock" type="number" step="5" min="-50" max="100" name="shock" value="{{ shock_pct }}" />
+          </div>
+          <div>
+            <label for="conf">{{ t.confidence }}</label>
+            <select id="conf" name="conf">
+              <option value="0.80" {% if conf_level == 0.80 %}selected{% endif %}>80%</option>
+              <option value="0.95" {% if conf_level >= 0.95 %}selected{% endif %}>95%</option>
+            </select>
+          </div>
+          <div>
+            <label for="basket">{{ t.basket_units }}</label>
+            <input id="basket" type="number" step="1" min="1" max="1000" name="basket" value="{{ basket_units }}" />
+          </div>
+          <div>
+            <label for="weighting">{{ t.weighting }}</label>
+            <select id="weighting" name="weighting">
+              <option value="best" {% if weighting == "best" %}selected{% endif %}>{{ t.weight_best }}</option>
+              <option value="inv" {% if weighting == "inv" %}selected{% endif %}>{{ t.weight_inv }}</option>
+              <option value="eq" {% if weighting == "eq" %}selected{% endif %}>{{ t.weight_eq }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="auto_heal">{{ t.auto_heal }}</label>
+            <select id="auto_heal" name="auto_heal">
+              <option value="1" {% if auto_heal %}selected{% endif %}>{{ t.auto_heal_on }}</option>
+              <option value="0" {% if not auto_heal %}selected{% endif %}>{{ t.auto_heal_off }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="z_thresh">{{ t.z_thresh }}</label>
+            <select id="z_thresh" name="z_thresh">
+              <option value="2.0" {% if z_thresh == 2.0 %}selected{% endif %}>|Z| &gt; 2.0</option>
+              <option value="2.5" {% if z_thresh == 2.5 %}selected{% endif %}>|Z| &gt; 2.5</option>
+              <option value="3.0" {% if z_thresh == 3.0 %}selected{% endif %}>|Z| &gt; 3.0</option>
+            </select>
+          </div>
+          <div>
+            <button class="primary" type="submit">{{ t.apply }}</button>
+          </div>
+        </div>
+
+        <div class="presets">
+          <span class="card-note">{{ t.presets }}:</span>
+          <button class="preset-btn" type="button" data-shock="0">{{ t.preset_base }}</button>
+          <button class="preset-btn" type="button" data-shock="-15">{{ t.preset_relief }}</button>
+          <button class="preset-btn" type="button" data-shock="20">{{ t.preset_shock }}</button>
+          <button class="preset-btn" type="button" data-shock="40">{{ t.preset_crisis }}</button>
+        </div>
+
+        {% if tab == 'markets' %}
+        <div class="market-pills">
+          <span class="card-note">{{ t.compare_markets }}:</span>
+          {% for mk in markets %}
+            <label class="pill">
+              <input type="checkbox" name="compare_markets" value="{{ mk }}" {% if mk in compare_markets %}checked{% endif %} />
+              {{ mk }}
+            </label>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </form>
+    </section>
+
+    {% if tab == 'overview' %}
+      <section class="card">
+        <div class="card-header">
+          <h2>{{ t.table_title }}</h2>
+          <span class="card-note">{{ t.table_note }}</span>
+        </div>
+        {% if has_metrics and rows %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t.commodity }}</th>
+                  <th>{{ t.model }}</th>
+                  <th>MAE</th>
+                  <th>RMSE</th>
+                  <th>{{ t.status }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in rows %}
+                  {% set best = best_by_commodity.get(r.commodity) %}
+                  <tr>
+                    <td><strong>{{ t.commodities.get(r.commodity, r.commodity) }}</strong></td>
+                    <td>{{ r.model }}</td>
+                    <td class="num">{{ r.MAE }}</td>
+                    <td class="num">{{ r.RMSE }}</td>
+                    <td>{% if best and best[0] == r.model %}<span class="badge">★ {{ t.best_badge }}</span>{% else %}—{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty">{{ t.empty_metrics }}</div>
+        {% endif %}
+      </section>
+
+      {% if rmse_plot_url %}
+      <section class="card">
+        <div class="card-header"><h2>{{ t.rmse_chart_title }}</h2></div>
+        <img class="plot-img" src="{{ rmse_plot_url }}" alt="RMSE comparison" />
+      </section>
+      {% endif %}
+
+      <section class="card">
+        <div class="card-header"><h2>{{ t.chart_title }} — {{ t.commodities.get(plot_commodity, plot_commodity) }} ({{ selected_market }})</h2></div>
+        {% if plot_url %}
+          <img class="plot-img" src="{{ plot_url }}" alt="Price trend" />
+        {% else %}
+          <div class="empty">{{ t.empty_plot }}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if tab == 'markets' %}
+      <section class="card">
+        <div class="card-header"><h2>{{ t.multi_chart_title }} — {{ t.commodities.get(plot_commodity, plot_commodity) }}</h2></div>
+        {% if multi_plot_url %}
+          <img class="plot-img" src="{{ multi_plot_url }}" alt="Multi-market comparison" />
+        {% else %}
+          <div class="empty">{{ t.empty_plot }}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if tab == 'forecast' %}
+      {% if forecast_plot_url %}
+      <section class="card">
+        <div class="card-header"><h2>{{ t.forecast_chart_title }} — {{ t.commodities.get(plot_commodity, plot_commodity) }}</h2></div>
+        <img class="plot-img" src="{{ forecast_plot_url }}" alt="Forecast trajectory" />
+      </section>
+      {% endif %}
+
+      <section class="card">
+        <div class="card-header">
+          <h2>{{ t.forecast_table_title }}</h2>
+          <span class="card-note">{{ t.forecast_note }}</span>
+        </div>
+        {% if has_forecasts and forecast_rows %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t.commodity }}</th>
+                  <th>{{ t.forecast_date }}</th>
+                  <th>{{ t.horizon_month }}</th>
+                  <th>{{ t.predicted_price }}</th>
+                  <th>{{ t.scenario_price }}</th>
+                  <th>{{ t.low_band }}</th>
+                  <th>{{ t.high_band }}</th>
+                  <th>{{ t.basket_cost }}</th>
+                  <th>{{ t.best_model_col }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in forecast_rows %}
+                  <tr>
+                    <td><strong>{{ t.commodities.get(f.commodity, f.commodity) }}</strong></td>
+                    <td class="num">{{ f.forecast_date_str }}</td>
+                    <td class="num">+{{ f.horizon_month_int }}M</td>
+                    <td class="num">{{ f.predicted_price }} {{ f.currency }}</td>
+                    <td class="num"><strong>{{ f.scenario_price }} {{ f.currency }}</strong></td>
+                    <td class="num">{{ f.low_band }}</td>
+                    <td class="num">{{ f.high_band }}</td>
+                    <td class="num">{{ f.basket_cost }} {{ f.currency }}</td>
+                    <td><span class="badge">{{ f.best_model }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty">{{ t.empty_forecast }}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if tab == 'anomalies' %}
+      <section class="card">
+        <div class="card-header">
+          <h2>{{ t.anomaly_log_title }} — {{ t.commodities.get(plot_commodity, plot_commodity) }} ({{ selected_market }})</h2>
+          <span class="card-note">{{ t.z_thresh }}: |Z| &gt; {{ z_thresh }}</span>
+        </div>
+        {% if anomaly_rows %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t.date_col }}</th>
+                  <th>{{ t.price_col }}</th>
+                  <th>{{ t.zscore_col }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in anomaly_rows %}
+                  <tr>
+                    <td class="num">{{ a.date }}</td>
+                    <td class="num">{{ a.price }}</td>
+                    <td class="num">{{ a.zscore }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% if latest_date == "—" %}
+            <div class="empty">{{ t.empty_plot }}</div>
+          {% else %}
+            <div class="empty">{{ t.audit_none }}</div>
+            <div class="kpis" style="margin-top:12px; margin-bottom:0;">
+              <div class="kpi-card">
+                <div class="kpi-label">{{ t.audit_checked }}</div>
+                <div class="kpi-value">{{ anomaly_audit.checked_points }}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">{{ t.audit_max_z }}</div>
+                <div class="kpi-value">{{ anomaly_audit.max_abs_z if anomaly_audit.max_abs_z is not none else "—" }}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">{{ t.audit_closest }}</div>
+                <div class="kpi-value">{{ anomaly_audit.closest_date }} ({{ anomaly_audit.closest_z if anomaly_audit.closest_z is not none else "—" }})</div>
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      </section>
+    {% endif %}
+
+    <footer>{{ t.footer }}</footer>
+  </main>
+
+  <script>
+    const STORAGE_THEME_KEY = "yf_theme_pref";
+    const serverTheme = document.documentElement.dataset.theme || "dark";
+    const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+    const activeTheme = savedTheme || serverTheme;
+    document.documentElement.setAttribute("data-theme", activeTheme);
+
+    const themeLink = document.getElementById("themeLink");
+    if (themeLink) {
+      themeLink.addEventListener("click", () => {
+        const nextTheme = activeTheme === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_THEME_KEY, nextTheme);
+      });
+    }
+
+    const langSelect = document.getElementById("langSelect");
+    if (langSelect) {
+      langSelect.addEventListener("change", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", langSelect.value);
+        url.searchParams.set("theme", activeTheme);
+        window.location.href = url.toString();
+      });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const shockInput = document.getElementById("shock");
+        if (shockInput) {
+          shockInput.value = btn.dataset.shock;
+          document.getElementById("filterForm").submit();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
