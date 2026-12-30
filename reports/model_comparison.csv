@@ -1,0 +1,16 @@
+commodity,model,MAE,RMSE
+wheat,Ridge,68.99,89.36
+wheat,RandomForest,81.98,102.44
+wheat,XGBoost,70.37,88.3
+wheat_flour,Ridge,10.48,13.98
+wheat_flour,RandomForest,16.87,18.25
+wheat_flour,XGBoost,12.93,16.72
+rice,Ridge,61.72,81.27
+rice,RandomForest,50.38,58.72
+rice,XGBoost,39.97,44.18
+sugar,Ridge,28.35,32.65
+sugar,RandomForest,48.72,52.96
+sugar,XGBoost,41.51,44.2
+oil,Ridge,131.52,172.73
+oil,RandomForest,246.07,274.51
+oil,XGBoost,266.16,324.4
